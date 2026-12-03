@@ -52,7 +52,7 @@
   "scripts": {
     "build": "bun build --compile --outfile dist/techne src/main.ts",
     "clean": "rm -rf dist node_modules reports",
-    "ki:deps:update": "bun update --latest",
+    "ki:deps:update": "bun update --latest --recursive",
     "ki:tools:lint-man": "mandoc -T lint man/techne.1",
     "prepare": "git config core.hooksPath .githooks && bun install --frozen-lockfile --cwd tooling/depcruise",
     "self:release:test": "bash release/package.test.sh",
