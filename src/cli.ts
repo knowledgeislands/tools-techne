@@ -391,8 +391,8 @@ async function doctor(context: Context): Promise<number> {
   if (runtime.installation === 'local') {
     checks.push({
       name: 'bun',
-      ok: runtime.bunVersion === '1.4.4',
-      detail: runtime.bunVersion === '1.4.4' ? runtime.bunVersion : `running Bun ${runtime.bunVersion}; expected 1.4.4`
+      ok: runtime.bunVersion === '1.4.5',
+      detail: runtime.bunVersion === '1.4.5' ? runtime.bunVersion : `running Bun ${runtime.bunVersion}; expected 1.4.5`
     })
   } else {
     checks.push({
