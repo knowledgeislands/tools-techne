@@ -39,6 +39,9 @@ license = "MIT"
 # -----------------------------------------------------------------------------
 
 [skills.ki-engineering]
+dependency_holds = [
+  "bun — Bun 1.4.4 is past the window, but the 1.4.3 pin is also enforced in src/cli.ts (doctor), install.sh, the user install guide and the CLI tests; moving it is a runtime change to plan, not a dependency bump",
+]
 
 [skills.ki-guides]
 
