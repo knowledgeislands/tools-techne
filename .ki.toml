@@ -83,6 +83,7 @@ components = [
   "host",
   "recipe",
 ]
+project_required = true
 
 [skills.ki-work-roadmap.areas]
 CLI = "Command-line interface"
