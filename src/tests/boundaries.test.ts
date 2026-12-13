@@ -1,9 +1,9 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, test } from 'vitest'
+import { removeTempDir, tempDir } from './temp-dir.ts'
 
 const execute = promisify(execFile)
 const checker = resolve('tooling/depcruise/node_modules/.bin/depcruise')
@@ -65,7 +65,7 @@ describe('resolved dependency boundaries', () => {
   }, 20000)
 
   test('rejects a resolved type-only import that crosses the declared domain boundary', async () => {
-    const fixture = await mkdtemp(join(tmpdir(), 'techne-boundary-'))
+    const fixture = tempDir('techne-boundary-')
     try {
       await writeFile(join(fixture, '.dependency-cruiser.ts'), await readFile('.dependency-cruiser.ts'))
       await writeFile(join(fixture, 'tsconfig.json'), await readFile('tsconfig.json'))
@@ -88,12 +88,12 @@ describe('resolved dependency boundaries', () => {
         'providers-do-not-import-the-cli'
       )
     } finally {
-      await rm(fixture, { recursive: true, force: true })
+      removeTempDir(fixture)
     }
   }, 20000)
 
   test('keeps AWS modules behind the provider contract', async () => {
-    const fixture = await mkdtemp(join(tmpdir(), 'techne-boundary-'))
+    const fixture = tempDir('techne-boundary-')
     try {
       await writeFile(join(fixture, '.dependency-cruiser.ts'), await readFile('.dependency-cruiser.ts'))
       await writeFile(join(fixture, 'tsconfig.json'), await readFile('tsconfig.json'))
@@ -106,7 +106,7 @@ describe('resolved dependency boundaries', () => {
         ['src/harness.ts', 'aws-stays-behind-the-provider-contract']
       ])
     } finally {
-      await rm(fixture, { recursive: true, force: true })
+      removeTempDir(fixture)
     }
   }, 20000)
 })

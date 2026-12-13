@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
+import { tempDir } from './temp-dir.ts'
 
 const repository = resolve(import.meta.dirname, '../..')
 const temporaryDirectories: string[] = []
@@ -51,7 +51,7 @@ async function run(
 
 describe('local installer', () => {
   test('installs a launcher and manual bound to the checkout', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'techne-install-'))
+    const root = tempDir('techne-install-')
     temporaryDirectories.push(root)
     const installDirectory = join(root, 'bin')
     const manDirectory = join(root, 'man', 'man1')
@@ -75,7 +75,7 @@ describe('local installer', () => {
   })
 
   test('rejects an invalid installation version', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'techne-install-'))
+    const root = tempDir('techne-install-')
     temporaryDirectories.push(root)
 
     const result = await run(['bash', 'install.sh', 'v0.1'], { TECHNE_INSTALL_DIR: join(root, 'bin') })

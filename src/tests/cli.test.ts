@@ -1,6 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, test } from 'vitest'
@@ -19,6 +18,7 @@ import type {
 } from '../providers/provider.ts'
 import { processRuntime, type TechneRuntime } from '../runtime.ts'
 import { TECHNE_VERSION } from '../version.ts'
+import { tempDir } from './temp-dir.ts'
 
 const ACCOUNT = '655383751458'
 const INSTANCE = 'i-0123456789abcdef0'
@@ -140,7 +140,7 @@ afterAll(() => {
 
 // A home directory with techne configuration and a harness checkout with recipes, all local.
 function fixture(options: FixtureOptions = {}): Fixture {
-  const root = mkdtempSync(join(tmpdir(), 'techne-cli-'))
+  const root = tempDir('techne-cli-')
   roots.push(root)
   const home = join(root, 'home')
   const harnessDir = join(root, 'harness')
@@ -301,7 +301,7 @@ function harness(
 
 describe('techne CLI', () => {
   test('proves checkout, linked-source, and worktree provenance without guessing from copied source', async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'techne-provenance-'))
+    const directory = tempDir('techne-provenance-')
     const fixture = (name: string): string => {
       const root = join(directory, name)
       mkdirSync(join(root, 'src'), { recursive: true })
@@ -628,7 +628,7 @@ describe('techne CLI', () => {
     const dollar = '$'
     const cli = harness(new FakeRunner([]))
     expect(await cli.run(['completion', 'bash'])).toBe(0)
-    const directory = mkdtempSync(join(tmpdir(), 'techne-bash-'))
+    const directory = tempDir('techne-bash-')
     const complete = (words: string, expected: string): string =>
       `COMP_WORDS=(${words}); COMP_CWORD=$((${dollar}{#COMP_WORDS[@]}-1)); _techne; [[ "${dollar}{COMPREPLY[*]}" == "${expected}" ]] || { echo "${words}: ${dollar}{COMPREPLY[*]}"; exit 1; };`
     try {
@@ -661,7 +661,7 @@ describe('techne CLI', () => {
     if (spawnSync('zsh', ['--version']).error) return
     const cli = harness(new FakeRunner([]))
     expect(await cli.run(['completion', 'zsh'])).toBe(0)
-    const directory = mkdtempSync(join(tmpdir(), 'techne-zsh-'))
+    const directory = tempDir('techne-zsh-')
     try {
       writeFileSync(join(directory, '_techne'), cli.output().stdout)
       const result = spawnSync(

@@ -1,5 +1,4 @@
-import { mkdtempSync, realpathSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { realpathSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { parseInvocation } from '../config.ts'
 import { TechneError } from '../errors.ts'
@@ -9,6 +8,7 @@ import { AwsHost } from '../providers/aws/host.ts'
 import { PROVIDERS } from '../providers/index.ts'
 import { processRuntime } from '../runtime.ts'
 import { TECHNE_VERSION } from '../version.ts'
+import { tempDir } from './temp-dir.ts'
 
 const SETTINGS: AwsSettings = {
   profile: 'profile',
@@ -222,7 +222,7 @@ describe('runtime adapters', () => {
       stdout: '',
       stderr: ''
     })
-    const directory = realpathSync(mkdtempSync(`${tmpdir()}/techne-cwd-`))
+    const directory = realpathSync(tempDir('techne-cwd-'))
     await expect(runner.run('pwd', [], { cwd: directory })).resolves.toMatchObject({ stdout: `${directory}\n` })
     await expect(runner.run('__missing_techne_command__', [])).resolves.toMatchObject({ exitCode: 127 })
     await expect(runner.run(process.execPath, ['-e', "process.kill(process.pid, 'SIGTERM')"])).resolves.toMatchObject({
