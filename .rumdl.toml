@@ -32,6 +32,12 @@ exclude = [
 disable = ["MD033", "MD036", "MD057"]
 unfixable = ["MD056"]
 
+# MD041 first-line heading: a CLAUDE.md may be only the import line @AGENTS.md, which the
+# standard prefers (shared guidance in AGENTS.md, Claude-specific additions after it), so
+# no heading is expected there. Every other Markdown file, AGENTS.md included, keeps it.
+[per-file-ignores]
+"**/CLAUDE.md" = ["MD041"]
+
 # MD013 owns line length and prose wrapping together, replacing the former
 # split where Prettier held printWidth and MD013 was disabled to avoid a clash.
 # normalize with an unbounded width is what yields one line per paragraph.
