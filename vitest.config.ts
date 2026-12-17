@@ -12,7 +12,7 @@ export default defineConfig({
       reporter: ['text', 'lcov', 'html'],
       reportsDirectory: 'reports/coverage',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/main.ts'],
+      exclude: ['src/**/*.test.ts', 'src/tests/**', 'src/main.ts'],
       thresholds: {
         lines: 100,
         functions: 100,
