@@ -1,0 +1,65 @@
+#!/bin/sh
+# Canonical pre-push for a ki-repo-tools repository with a package.json, composed by ki-repo.
+# Copied byte-exact from ki-repo-tools's assets/githooks/package/pre-push; HOOK-4 compares it, so do not edit it here.
+# Private material never lands in a public repository (ki-repo HOOK-7). Where .ki.toml declares visibility = "public",
+# refuse a report, an earlier copy of a work package and a name from another territory's private list. Only the Cairn
+# store that Cairn's config.toml names holds the lists, as roster/territories/<code>/private-names.txt, never this repository.
+placement_key() {
+  git show "$1.ki.toml" 2>/dev/null | awk -v key="$2" '/^[[:space:]]*\[/ { table = $1 } table == "[skills.ki-repo]" && $1 == key && $2 == "=" { value = $3; gsub(/"/, "", value); print value; exit }'
+}
+placement_names() {
+  conf=${XDG_CONFIG_HOME:-}
+  case $conf in /*) ;; *) conf=${HOME:-}/.config ;; esac
+  [ -f "$conf/cairn/config.toml" ] || return 0
+  store=$(sed -n '/^\[store\]/,/^\[/s/^path[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$conf/cairn/config.toml" | head -n 1)
+  case $store in \~/*) store=${HOME:-}/${store#\~/} ;; esac
+  if [ ! -d "$store/roster/territories" ]; then
+    echo "$hook: Cairn names no readable store roster, so the names on other territories' private lists go unchecked" >&2
+    return 0
+  fi
+  own=$(placement_key "$1" capital | sed -e 's|^https://github.com/||' -e 's|\.git$||' -e 's|/$||')
+  for index in "$store"/roster/territories/*/_index.md; do
+    list="${index%/_index.md}/private-names.txt"
+    capital=$(sed -n 's/^ki-capital:[[:space:]]*//p' "$index" 2>/dev/null | head -n 1 | tr -d "\"' ")
+    if [ -f "$list" ] && [ "$capital" != "$own" ]; then
+      tr -d '\r' <"$list" | sed -e '/^[[:space:]]*#/d' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d'
+    fi
+  done
+}
+# Called with the hook, the revision prefix whose .ki.toml rules (":" for the index) and the Git command naming the change.
+placement_check() {
+  hook=$1 rev=$2
+  shift 2
+  [ "$(placement_key "$rev" visibility)" = public ] || return 0
+  names=$(placement_names "$rev")
+  refused=$({
+    git -c core.quotePath=false "$@" --name-only --diff-filter=ACMR | while IFS= read -r path; do
+      case $path in
+        (*.report.md) echo "$path: a report, *.report.md" ;;
+        (+/_WORK/*) echo "$path: an earlier copy of a work package, under +/_WORK/" ;;
+      esac
+    done
+    if [ -n "$names" ]; then
+      {
+        git -c core.quotePath=false "$@" --name-only --diff-filter=ACMR
+        git -c core.quotePath=false "$@" -p -U0 --no-color --no-ext-diff --diff-filter=ACMR | awk '/^\+\+\+ / { file = substr($0, 5); sub(/^b\//, "", file); next } /^\+/ { print file "\t" substr($0, 2) }'
+      } | grep -iwF -e "$names" | cut -f 1 | while IFS= read -r path; do echo "$path: a name from another territory's private list"; done
+    fi
+  } | sort -u)
+  [ -n "$refused" ] || return 0
+  echo "$hook: refused, since .ki.toml declares visibility = \"public\" and private material never lands in a public repository:" >&2
+  printf '%s\n' "$refused" | sed "s/^/$hook:   /" >&2
+  echo "$hook: keep it in a private repository or the Cairn store; do not bypass with --no-verify." >&2
+  return 1
+}
+# Each pushed ref: every commit the remote lacks, since a public repository keeps its whole history.
+status=0
+while read -r _ local_sha _ remote_sha; do
+  case $local_sha in *[!0]*) ;; *) continue ;; esac
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    placement_check pre-push "$local_sha:" log --format= "$remote_sha..$local_sha" || status=1
+  else
+    placement_check pre-push "$local_sha:" log --format= "$local_sha" --not --remotes="$1" || status=1
+  fi
+done
+exit "$status"
