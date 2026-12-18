@@ -17,7 +17,7 @@
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.0",
-    "knip": "^6.51.0",
+    "knip": "^6.51.1",
     "lint-staged": "^17.6.3",
     "rumdl": "^0.3.10",
     "syncpack": "^15.4.0",
