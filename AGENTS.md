@@ -17,7 +17,7 @@ Use `ki-repo-tools` for shared CLI and delivery policy, `ki-engineering` for the
 
 ## Cross-repository choreography
 
-- Knowledge Islands Principal, the KI Agent Backpack, `tools-ki`, KI Specifications, the KI Website, the Techne Harness, and `tools-techne` hand work and rollouts to one another as a line in the receiving work's `messages.md`, or State of play's where no work owns it, never as a record in one another's Stream, roadmap, or triage, as Kris set under HANDOFF-AS-MESSAGE on 2026-10-20: "Handoffs are not roadmap items ... A rollout that needs people to make those changes sooner rather than later must go as a message". The receiving repository owns its priority, plan, and execution, and only it captures a record, for work genuinely deferred that it owns.
+- Knowledge Islands Principal, the KI Agent Backpack, `tools-ki`, KI Specifications, the KI Website, the Techne Harness, and `tools-techne` hand work and rollouts to one another as a line in the receiving work's `messages.md`, or State of play's where no work owns it, never as a record in one another's Stream, roadmap, or triage. Handoffs are not roadmap items, and a rollout that needs people to make changes sooner rather than later goes as a message. The receiving repository owns its priority, plan, and execution, and only it captures a record, for work genuinely deferred that it owns.
 - State the need, and link only what may be linked, as `ki-work-roadmap` sets for work another repository must deliver.
 - Prefer independently executable, non-blocking work. Mark an item as blocking only when it is a genuine prerequisite; otherwise let the receiving repository schedule it in its own horizon.
 - A handoff transfers no ownership: ADR-KI-PRINCIPAL-006 still decides what this repository owns.
