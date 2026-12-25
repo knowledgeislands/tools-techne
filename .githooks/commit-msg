@@ -8,6 +8,22 @@ if [ ! -x "$root/node_modules/.bin/commitlint" ]; then
   echo "commit-msg: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
   exit 1
 fi
+if ! command -v bun >/dev/null 2>&1; then
+  echo "commit-msg: the commit gate cannot run; not on PATH: bun" >&2
+  echo "commit-msg: install it, then commit again." >&2
+  echo "commit-msg: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
+  exit 1
+fi
 PATH="$root/node_modules/.bin:$PATH"
 export PATH
 commitlint --edit "$1" || exit 1
+# No history in documents (ki-authoring 4.9): refuse a decision tag with its option letter in the subject.
+provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
+[ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
+if [ ! -f "$provenance" ]; then
+  echo "commit-msg: the no-history check cannot run; provenance-added-lines.ts is in neither the repository nor the installed backpack" >&2
+  echo "commit-msg: install the knowledgeislands/ki-agent-backpack backpack, then commit again." >&2
+  echo "commit-msg: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
+  exit 1
+fi
+bun "$provenance" --message "$1" || exit 1

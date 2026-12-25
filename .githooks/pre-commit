@@ -14,7 +14,7 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 missing=''
-for tool in shellcheck bash mandoc; do
+for tool in bun shellcheck bash mandoc; do
   if ! command -v "$tool" >/dev/null 2>&1; then missing="$missing $tool"; fi
 done
 if [ -n "$missing" ]; then
@@ -42,6 +42,16 @@ if [ -n "$shell_files" ]; then
   printf '%s\n' "$shell_files" | while IFS= read -r path; do bash -n "$path" || exit 1; done || exit 1
 fi
 git diff --cached --name-only --diff-filter=ACMR -z -- 'man/*.[1-9]' | xargs -0 -r mandoc -T lint || exit 1
+# No history in documents (ki-authoring 4.9): refuse a decision tag with its option letter or a dated decision on an added line of a document.
+provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
+[ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
+if [ ! -f "$provenance" ]; then
+  echo "pre-commit: the no-history check cannot run; provenance-added-lines.ts is in neither the repository nor the installed backpack" >&2
+  echo "pre-commit: install the knowledgeislands/ki-agent-backpack backpack, then commit again." >&2
+  echo "pre-commit: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
+  exit 1
+fi
+bun "$provenance" || exit 1
 # Private material never lands in a public repository (ki-repo HOOK-7). Where .ki.toml declares visibility = "public",
 # refuse a report, an earlier copy of a work package and a name from another territory's private list. Only the Cairn
 # store that Cairn's config.toml names holds the lists, as roster/territories/<code>/private-names.txt, never this repository.
