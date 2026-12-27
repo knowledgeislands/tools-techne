@@ -50,10 +50,6 @@ auto_memory = "disabled"
 
 [skills.ki-env-tokenomics]
 
-[skills.ki-env-tokenomics-claude]
-
-[skills.ki-env-tokenomics-chatgpt]
-
 # -----------------------------------------------------------------------------
 # Change management
 # -----------------------------------------------------------------------------
